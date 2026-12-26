@@ -155,3 +155,8 @@
 - [ ] `asyncio.gather`、`asyncio.create_task`、超时控制
 - [ ] 综合案例：并发模拟下载图片
 - [ ] 示例：`examples/ch14_coroutine/01_asyncio_basics.py`、`02_async_practice.py`
+- [ ] 图解（`docs/diagrams/`）：
+  - `ch14_coroutine_vs_function.svg` —— 协程 vs 普通函数：能在 `await` 处暂停/继续
+  - `ch14_event_loop_await_cycle.svg` —— 事件循环内部：一个 `await` 从暂停到被唤醒（就绪队列 + 定时器），以及漏写 `await` 的区别
+  - `ch14_event_loop_schedule.svg` —— 事件循环调度多个任务的时间线（`asyncio.gather`）
+- [ ] 动画 PPT：`docs/slides/ch14_thread_coroutine_cpu_eventloop.pptx` —— 线程 / 协程 / CPU / 事件循环如何配合（放映后在第 3、4 页点击逐步播放）

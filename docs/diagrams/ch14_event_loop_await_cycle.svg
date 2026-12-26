@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1136" viewBox="0 0 1400 1136" font-family="'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+  <rect width="1400" height="1136" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="60" y="58" font-size="34" font-weight="700" fill="#0F172A">事件循环内部：一个 await 的“暂停 → 唤醒”之旅</text>
+  <text x="60" y="96" font-size="18" fill="#475569">以 fail() 里的 await asyncio.sleep(0.05) 为例 —— 事件循环只有两样东西：就绪队列 + 定时器</text>
+
+  <!-- ============ Section 1: 事件循环转一圈的三步 ============ -->
+  <rect x="60" y="124" width="1280" height="316" rx="16" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="88" y="160" font-size="20" font-weight="700" fill="#1E293B">① → ② → ③ 事件循环（Event Loop）每转一圈做三件事</text>
+
+  <!-- Step 1 card -->
+  <rect x="88" y="180" width="380" height="176" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="118" cy="212" r="14" fill="#3B82F6"/>
+  <text x="118" y="218" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="142" y="219" font-size="18" font-weight="700" fill="#0F172A">取任务，运行到 await</text>
+  <text x="108" y="258" font-size="15" fill="#334155">从「就绪队列」取出一个任务</text>
+  <text x="108" y="286" font-size="15" fill="#334155">一路执行，直到遇到 await（暂停让出）</text>
+  <text x="108" y="314" font-size="15" fill="#334155">或者函数执行 return 结束</text>
+  <text x="108" y="342" font-size="15" fill="#334155">同一时刻只跑一个任务（单线程）</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="472" y1="268" x2="498" y2="268" stroke="#94A3B8" stroke-width="2.5"/>
+  <polygon points="510,268 496,261 496,275" fill="#94A3B8"/>
+
+  <!-- Step 2 card -->
+  <rect x="510" y="180" width="380" height="176" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="540" cy="212" r="14" fill="#F59E0B"/>
+  <text x="540" y="218" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="564" y="219" font-size="18" font-weight="700" fill="#0F172A">等待：向事件循环登记定时器</text>
+  <text x="530" y="258" font-size="15" fill="#334155">执行 await asyncio.sleep(0.05)</text>
+  <text x="530" y="286" font-size="15" fill="#334155">→ 登记「0.05 秒后叫醒我」的定时器</text>
+  <text x="530" y="314" font-size="15" fill="#334155">→ 任务暂停（书签记住停在哪）</text>
+  <text x="530" y="342" font-size="15" fill="#334155">→ 控制权交回事件循环</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="894" y1="268" x2="920" y2="268" stroke="#94A3B8" stroke-width="2.5"/>
+  <polygon points="932,268 918,261 918,275" fill="#94A3B8"/>
+
+  <!-- Step 3 card -->
+  <rect x="932" y="180" width="380" height="176" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="962" cy="212" r="14" fill="#10B981"/>
+  <text x="962" y="218" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="986" y="219" font-size="18" font-weight="700" fill="#0F172A">查定时器，唤醒到点的任务</text>
+  <text x="952" y="258" font-size="15" fill="#334155">时间到：把任务放回「就绪队列」</text>
+  <text x="952" y="286" font-size="15" fill="#334155">没有到点的任务时，事件循环就休眠</text>
+  <text x="952" y="314" font-size="15" fill="#334155">等最近的一个定时器到点再醒来</text>
+  <text x="952" y="342" font-size="15" fill="#334155">然后回到第 1 步，继续下一圈</text>
+
+  <!-- Loop-back arrow -->
+  <path d="M 1122 356 V 398 H 278 V 372" fill="none" stroke="#6366F1" stroke-width="2.5"/>
+  <polygon points="278,356 271,372 285,372" fill="#6366F1"/>
+  <rect x="606" y="385" width="188" height="26" rx="6" fill="#F8FAFC"/>
+  <text x="700" y="403" font-size="15" font-weight="700" fill="#4338CA" text-anchor="middle">一圈结束，回到第 1 步</text>
+
+  <!-- ============ Section 2: 跟着 fail() 走一遍 ============ -->
+  <text x="60" y="486" font-size="22" font-weight="700" fill="#0F172A">跟着 fail() 走一遍：await asyncio.sleep(0.05) 前后发生了什么</text>
+
+  <!-- Card 1 -->
+  <rect x="60" y="508" width="300" height="212" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="92" cy="537" r="13" fill="#3B82F6"/>
+  <text x="92" y="542" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="114" y="543" font-size="17" font-weight="700" fill="#1D4ED8">t = 0 启动 fail()</text>
+  <line x1="76" y1="556" x2="344" y2="556" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="76" y="584" font-size="15" fill="#334155">→ fail() 真正开始执行</text>
+  <text x="76" y="610" font-size="15" fill="#334155">执行到 fail() 的第 20 行：</text>
+  <rect x="74" y="620" width="250" height="28" rx="6" fill="#F1F5F9"/>
+  <text x="82" y="639" font-size="13.5" font-family="'Cascadia Mono','Consolas','Courier New',monospace" fill="#0F172A">await asyncio.sleep(0.05)</text>
+  <text x="76" y="676" font-size="15" fill="#334155">遇到 await：暂停并让出执行权</text>
+  <text x="76" y="702" font-size="15" fill="#334155">此时下一行 raise 还不会执行</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="364" y1="608" x2="368" y2="608" stroke="#94A3B8" stroke-width="2.5"/>
+  <polygon points="380,608 366,601 366,615" fill="#94A3B8"/>
+
+  <!-- Card 2 -->
+  <rect x="380" y="508" width="300" height="212" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="412" cy="537" r="13" fill="#F59E0B"/>
+  <text x="412" y="542" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="434" y="543" font-size="17" font-weight="700" fill="#B45309">遇到 await：暂停并登记</text>
+  <line x1="396" y1="556" x2="664" y2="556" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="396" y="584" font-size="15" fill="#334155">fail() 向事件循环登记：</text>
+  <text x="396" y="610" font-size="15" fill="#334155">「0.05 秒后请叫醒我」→ 定时器</text>
+  <text x="396" y="636" font-size="15" fill="#334155">在 await 处暂停（记住位置）</text>
+  <text x="396" y="662" font-size="15" fill="#334155">控制权交回事件循环</text>
+  <text x="396" y="688" font-size="15" fill="#334155">没有别的任务 → 休眠等待</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="684" y1="608" x2="688" y2="608" stroke="#94A3B8" stroke-width="2.5"/>
+  <polygon points="700,608 686,601 686,615" fill="#94A3B8"/>
+
+  <!-- Card 3 -->
+  <rect x="700" y="508" width="300" height="212" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="732" cy="537" r="13" fill="#10B981"/>
+  <text x="732" y="542" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="754" y="543" font-size="17" font-weight="700" fill="#047857">t = 0.05s 到点被唤醒</text>
+  <line x1="716" y1="556" x2="984" y2="556" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="716" y="584" font-size="15" fill="#334155">0.05 秒到了</text>
+  <text x="716" y="610" font-size="15" fill="#334155">fail() 被放回就绪队列</text>
+  <text x="716" y="636" font-size="15" fill="#334155">事件循环恢复它，从暂停处继续</text>
+  <rect x="714" y="648" width="272" height="28" rx="6" fill="#F1F5F9"/>
+  <text x="722" y="667" font-size="13" font-family="'Cascadia Mono','Consolas','Courier New',monospace" fill="#0F172A">raise ValueError("任务内部出错了")</text>
+  <text x="716" y="704" font-size="15" fill="#334155">抛出 ValueError 异常</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="1004" y1="608" x2="1008" y2="608" stroke="#94A3B8" stroke-width="2.5"/>
+  <polygon points="1020,608 1006,601 1006,615" fill="#94A3B8"/>
+
+  <!-- Card 4 -->
+  <rect x="1020" y="508" width="300" height="212" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="1052" cy="537" r="13" fill="#EF4444"/>
+  <text x="1052" y="542" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+  <text x="1074" y="543" font-size="17" font-weight="700" fill="#B91C1C">异常沿 await 返回 main()</text>
+  <line x1="1036" y1="556" x2="1304" y2="556" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="1036" y="584" font-size="15" fill="#334155">fail() 里抛出的 ValueError</text>
+  <text x="1036" y="610" font-size="15" fill="#334155">沿 await 传回 main() 里的 try</text>
+  <text x="1036" y="636" font-size="15" fill="#334155">被 except ValueError 接住</text>
+  <text x="1036" y="662" font-size="15" fill="#334155">打印“捕获到协程任务抛出的异常”</text>
+  <text x="1036" y="688" font-size="15" fill="#334155">整个过程真的只等了 0.05 秒</text>
+
+  <!-- Footnote -->
+  <text x="60" y="748" font-size="15" fill="#64748B">注：等待的 0.05 秒里，如果就绪队列里还有别的任务（例如 gather 里的 say("正常任务", 0.1)），事件循环不会干等，而是切去跑它们 —— 这就是并发。</text>
+
+  <!-- ============ Section 3: 对照 漏写 await vs 写了 await ============ -->
+  <rect x="60" y="768" width="620" height="240" rx="14" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="84" y="804" font-size="19" font-weight="700" fill="#991B1B">对照 A（漏写 await）—— 事件循环根本不知道它</text>
+  <rect x="82" y="820" width="300" height="28" rx="6" fill="#FFFFFF" stroke="#FECACA"/>
+  <text x="92" y="839" font-size="13.5" font-family="'Cascadia Mono','Consolas','Courier New',monospace" fill="#0F172A">asyncio.sleep(0.05)  # 没有 await</text>
+  <text x="84" y="878" font-size="15" fill="#334155">→ 只得到一个协程对象（一张没人执行的“待办单”）</text>
+  <text x="84" y="906" font-size="15" fill="#334155">→ 没进就绪队列、没登记定时器，事件循环看不见它</text>
+  <text x="84" y="934" font-size="15" fill="#334155">→ 下一行 raise 立刻执行：实际等待 ≈ 0 秒</text>
+  <text x="84" y="962" font-size="15" fill="#334155">→ 这个协程对象被丢弃，回收时提示 RuntimeWarning:</text>
+  <text x="84" y="990" font-size="13.5" font-family="'Cascadia Mono','Consolas','Courier New',monospace" fill="#B91C1C">coroutine 'sleep' was never awaited</text>
+
+  <rect x="720" y="768" width="620" height="240" rx="14" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="744" y="804" font-size="19" font-weight="700" fill="#065F46">对照 B（写了 await）—— 协程才真正进入事件循环</text>
+  <rect x="742" y="820" width="300" height="28" rx="6" fill="#FFFFFF" stroke="#A7F3D0"/>
+  <text x="752" y="839" font-size="13.5" font-family="'Cascadia Mono','Consolas','Courier New',monospace" fill="#0F172A">await asyncio.sleep(0.05)</text>
+  <text x="744" y="878" font-size="15" fill="#334155">→ 协程对象交给事件循环，登记 0.05 秒定时器</text>
+  <text x="744" y="906" font-size="15" fill="#334155">→ fail() 暂停让出，事件循环可去跑别的任务</text>
+  <text x="744" y="934" font-size="15" fill="#334155">→ 0.05 秒后定时器到点，把它唤醒继续执行</text>
+  <text x="744" y="962" font-size="15" fill="#334155">→ 下一行 raise 才被执行，异常传回 main()</text>
+  <text x="744" y="990" font-size="15" fill="#334155">→ 等待发生在事件循环里，主线程没有被卡住</text>
+
+  <!-- Footer summary -->
+  <rect x="60" y="1032" width="1280" height="64" rx="12" fill="#EEF2FF"/>
+  <text x="700" y="1070" font-size="17" font-weight="700" fill="#3730A3" text-anchor="middle">一句话：协程对象 = 待办单；await = 把它交给事件循环登记并让出；漏写 await = 待办单没交出去，事件循环永远不会执行它</text>
+</svg>
