@@ -1,0 +1,42 @@
+# ---- Python 字节码与缓存 ----
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ---- 虚拟环境 ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- 打包与分发 ----
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---- 测试与检查工具缓存 ----
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---- IDE / 编辑器 ----
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---- 操作系统 ----
+.DS_Store
+Thumbs.db
+
+# ---- 本地环境变量与密钥 ----
+.env
+.env.*
+!.env.example
+
+# ---- 示例运行产生的临时输出 ----
+examples/**/output/

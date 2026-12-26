@@ -1,0 +1,5 @@
+Python 是一门简洁、易学、功能强大的编程语言。
+学习 Python 的第一步，是掌握文件读写。
+line 3: hello file
+line 4: 尚硅谷，让天下没有难学的技术！
+line 5: the end

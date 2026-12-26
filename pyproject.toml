@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai4python"
+version = "0.1.0"
+description = "Python 学习仓库：跟随《尚硅谷大模型技术之 Python（V3.0）》逐章整理的可运行示例代码"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "cary" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["examples*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+# 以下规则在教学示例中是有意为之：展示 % 格式化 / format 写法、集合去重、
+# 不写 strict 的 zip、以及为演示异常而写的“无用表达式”
+ignore = ["UP031", "UP032", "B033", "B905", "B018"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
